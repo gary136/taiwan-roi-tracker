@@ -147,9 +147,43 @@ User opens dashboard
 ## 6. Implementation Log
 
 ### Phase 1 — Project scaffold + skills
-**Status**: [ ] Pending  [x] In Progress  [ ] Complete
-**Commit**: pending
-**Files changed**: pending
+**Status**: [ ] Pending  [ ] In Progress  [x] Complete
+**Commit**: `089737b`
+**Files changed**:
+- `.claude/commands/workflow/plan.md` (copied)
+- `.claude/commands/workflow/task-doc.md` (copied)
+- `.claude/commands/workflow/implement.md` (adapted)
+- `.claude/commands/workflow/implement-review.md` (new)
+- `.claude/commands/workflow/validate.md` (adapted)
+- `.claude/commands/workflow/debug.md` (adapted)
+- `.claude/commands/quality/review.md` (adapted)
+- `docs/tasks/taiwan-roi-tracker.md` (new)
+- `frontend/tailwind.config.js` (copied)
+- `frontend/postcss.config.js` (copied)
+- `frontend/tsconfig.json` (copied)
+- `frontend/src/components/common/ErrorBoundary.tsx` (copied)
+- `frontend/src/components/common/Header.tsx` (adapted)
+- `frontend/src/utils/apiHelpers.ts` (adapted)
+
+**Success criteria**:
+- ✅ All files exist at correct paths
+- ✅ No project-specific roommate-finder logic in copied files
+- ✅ Skill files reference correct test commands (pytest / npm) for this stack
+
+---
+
+### Phase 2 — Flask backend + DB models
+**Status**: [ ] Pending  [ ] In Progress  [x] Complete
+**Commit**: `0d72f41`
+**Files changed**:
+- `backend/app.py` — Flask app, SQLAlchemy models, routes
+- `backend/requirements.txt`
+- `backend/.env.example`
+
+**Success criteria**:
+- ✅ `python app.py` starts without error; DB tables auto-created
+- ✅ `GET /api/status` returns `{"has_data": false, "captured_at": null, "stock_count": 0}`
+- ✅ `POST /api/refresh` returns `{"status": "started"}`
 
 ---
 
