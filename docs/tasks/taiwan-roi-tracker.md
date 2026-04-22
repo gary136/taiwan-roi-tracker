@@ -187,6 +187,39 @@ User opens dashboard
 
 ---
 
+### Phase 3 — Data fetch logic
+**Status**: [ ] Pending  [ ] In Progress  [x] Complete
+**Commit**: `13ed5af`
+**Files changed**:
+- `backend/app.py` — `fetch_and_store()`, `_fetch_goodinfo_top300()`, `_stock_roi()`, `_compute_roi()`
+
+**Success criteria**:
+- ✅ GoodInfo returns 300 stocks; TSMC rank=1 code=2330
+- ✅ TSMC 1Y ROI ~137%, 5Y ROI ~277% (plausible)
+- ✅ TAIEX 1Y ~100%, 5Y ~115% (plausible)
+- ✅ Timezone fix: uses stock price index's own timezone per ticker
+
+---
+
+### Phase 4 — React frontend
+**Status**: [ ] Pending  [ ] In Progress  [x] Complete
+**Commit**: `09c0314`
+**Files changed**:
+- `frontend/package.json`, `frontend/public/index.html`
+- `frontend/src/index.tsx`, `frontend/src/index.css`
+- `frontend/src/App.tsx`
+- `frontend/src/hooks/useStockData.ts`
+- `frontend/src/components/BenchmarkBar.tsx`
+- `frontend/src/components/StockTable.tsx`
+- `.gitignore`
+
+**Success criteria**:
+- ✅ `CI=true npm run build` succeeds (Node 24, ajv@8 fix applied)
+- ✅ Beat-the-Market filter: `roi_5y > taiex_5y OR roi_1y > taiex_5y`
+- ✅ ★ markers on outperforming cells; sort by rank/roi/market_cap; search composable
+
+---
+
 ## 7. Final Verification
 *(after all phases)*
 
