@@ -17,7 +17,7 @@ load_dotenv()
 
 app = Flask(__name__)
 CORS(app, origins=[
-    "http://localhost:3000",
+    "http://localhost:3001",
     os.getenv("FRONTEND_URL", ""),
 ])
 
@@ -104,6 +104,7 @@ def _fetch_goodinfo_top300():
                 "rank":       int(cells[0]),
                 "code":       cells[1],
                 "name":       cells[2],
+                "market":     cells[3],
                 "market_cap": market_cap,
                 "industry":   cells[20] if len(cells) > 20 else "",
             })
@@ -131,17 +132,10 @@ def _stock_roi(ticker_str, now_utc):
         cutoff_1y = pd.Timestamp(now_utc - timedelta(days=365)).tz_convert(p_tz)
         cutoff_5y = pd.Timestamp(now_utc - timedelta(days=365 * 5)).tz_convert(p_tz)
 
-        divs = obj.dividends.copy()
-        if divs.index.tz is None:
-            divs.index = divs.index.tz_localize("UTC")
-        divs.index = divs.index.tz_convert(p_tz)
-
         p1y = prices[prices.index >= cutoff_1y]
         p5y = prices[prices.index >= cutoff_5y]
-        d1y = divs[divs.index >= cutoff_1y].sum()
-        d5y = divs[divs.index >= cutoff_5y].sum()
 
-        return _compute_roi(p1y, d1y), _compute_roi(p5y, d5y)
+        return _compute_roi(p1y, 0), _compute_roi(p5y, 0)
     except Exception:
         return None, None
 
@@ -158,6 +152,9 @@ def fetch_and_store():
     # 1. GoodInfo top 300
     stocks = _fetch_goodinfo_top300()
     app.logger.info(f"fetch_and_store: got {len(stocks)} stocks from GoodInfo")
+    if not stocks:
+        app.logger.warning("fetch_and_store: GoodInfo returned 0 stocks — aborting to preserve existing data")
+        return
 
     # 2. TAIEX benchmark
     twii_raw = yf.download("^TWII", period="5y", auto_adjust=True, progress=False)
@@ -175,7 +172,8 @@ def fetch_and_store():
     # 3. Per-stock ROI (individual calls — batch download has multi-level column issues)
     stock_rows = []
     for i, s in enumerate(stocks):
-        ticker_str = s["code"] + ".TW"
+        suffix = ".TWO" if s.get("market") == "櫃" else ".TW"
+        ticker_str = s["code"] + suffix
         roi_1y, roi_5y = _stock_roi(ticker_str, now_utc)
         stock_rows.append(StockData(
             code=s["code"],
@@ -198,12 +196,13 @@ def fetch_and_store():
         )
         session.add(snap)
         session.flush()
+        snap_id = snap.id
         for row in stock_rows:
-            row.snapshot_id = snap.id
+            row.snapshot_id = snap_id
         session.add_all(stock_rows)
         session.commit()
 
-    app.logger.info(f"fetch_and_store: committed snapshot id={snap.id} with {len(stock_rows)} stocks")
+    app.logger.info(f"fetch_and_store: committed snapshot id={snap_id} with {len(stock_rows)} stocks")
 
 
 # ── Routes ────────────────────────────────────────────────────────────────────
@@ -296,4 +295,4 @@ def refresh():
 
 if __name__ == "__main__":
     os.makedirs("data", exist_ok=True)
-    app.run(host="0.0.0.0", port=5001, debug=True)
+    app.run(host="0.0.0.0", port=5003, debug=True)

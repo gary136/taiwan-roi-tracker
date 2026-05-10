@@ -3,7 +3,7 @@ export const getApiBaseUrl = (): string => {
     return process.env.REACT_APP_API_URL;
   }
   if (process.env.NODE_ENV === 'development') {
-    return 'http://localhost:5001/api';
+    return 'http://localhost:5003/api';
   }
   return '/api';
 };
